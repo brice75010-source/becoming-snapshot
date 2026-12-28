@@ -206,3 +206,235 @@ export default function App() {
 
   const loadSample = (sample) => {
     setReflection(sample.text);
+    setStudentLabel(sample.student);
+    setAnalysis(analyzeLocally(sample.text));
+    setStatusMessage(`Loaded: ${sample.label}`);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F7F5F0] text-[#1C2421] antialiased">
+      <header className="bg-[#FCFBF8] border-b border-[#E5E0D5] sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#1B4332]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1B4332]">
+                Durable Skills Reflection Prototype
+              </span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-serif font-semibold tracking-tight text-[#16201C] mt-0.5">
+              Becoming Snapshot
+            </h1>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Perspective switcher"
+            className="inline-flex rounded-lg bg-[#EFECE4] p-1 border border-[#E2DDD2] self-start sm:self-auto"
+          >
+            <button
+              role="tab"
+              aria-selected={viewMode === "student"}
+              onClick={() => setViewMode("student")}
+              className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition ${
+                viewMode === "student"
+                  ? "bg-[#1B4332] text-[#FCFBF8] shadow-xs"
+                  : "text-[#4A524E] hover:text-[#16201C]"
+              }`}
+            >
+              Student Portrait
+            </button>
+            <button
+              role="tab"
+              aria-selected={viewMode === "educator"}
+              onClick={() => setViewMode("educator")}
+              className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition ${
+                viewMode === "educator"
+                  ? "bg-[#1B4332] text-[#FCFBF8] shadow-xs"
+                  : "text-[#4A524E] hover:text-[#16201C]"
+              }`}
+            >
+              Educator Lens
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-5 py-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="lg:col-span-5">
+          <div className="bg-[#FCFBF8] rounded-xl border border-[#E5E0D5] p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between gap-2 border-b border-[#EFECE4] pb-3">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#6A716D] font-medium">
+                  Step 1 · Authentic Voice & Text
+                </p>
+                <h2 className="text-base font-semibold text-[#16201C]">
+                  Student Reflection
+                </h2>
+              </div>
+              <span className="text-xs font-medium text-[#1B4332] bg-[#EEF6F2] border border-[#C8E0D4] px-2.5 py-1 rounded-full">
+                {studentLabel}
+              </span>
+            </div>
+
+            <div>
+              <p className="text-xs text-[#5A615D] mb-2">Sample prompts:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {SAMPLE_REFLECTIONS.map((sample) => (
+                  <button
+                    key={sample.id}
+                    onClick={() => loadSample(sample)}
+                    className="text-xs px-3 py-1 rounded-full border border-[#DDD7CA] bg-[#F7F5F0] hover:bg-[#ECE8DE] text-[#28312D] transition"
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <textarea
+              value={reflection}
+              onChange={(e) => {
+                setReflection(e.target.value);
+                setStudentLabel("Custom Entry");
+              }}
+              rows={7}
+              placeholder="Write or dictate a reflection about a challenge, project, or moment of growth..."
+              className="w-full rounded-lg border border-[#D8D2C5] bg-white p-3.5 text-sm leading-relaxed text-[#1C2421] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 focus:border-[#1B4332]"
+            />
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={handleAnalyze}
+                className="flex-1 bg-[#1B4332] hover:bg-[#143326] text-[#FCFBF8] text-sm font-medium px-4 py-2.5 rounded-lg transition cursor-pointer"
+              >
+                Generate Snapshot
+              </button>
+              {speechSupported && (
+                <button
+                  onClick={toggleVoice}
+                  className={`px-3.5 py-2.5 text-sm font-medium rounded-lg border transition cursor-pointer ${
+                    isListening
+                      ? "bg-[#F8ECEF] border-[#DDA8B5] text-[#6E2B3B]"
+                      : "bg-white border-[#D8D2C5] text-[#28312D] hover:bg-[#F7F5F0]"
+                  }`}
+                >
+                  {isListening ? "Stop Voice" : "Speak"}
+                </button>
+              )}
+            </div>
+
+            {statusMessage && (
+              <p className="text-xs text-[#1B4332] font-medium">{statusMessage}</p>
+            )}
+
+            <p className="text-[11px] text-[#6A716D] leading-relaxed pt-1 border-t border-[#EFECE4]">
+              Demo prototype using illustrative rubric rules and sample reflections. No real student data is stored or transmitted.
+            </p>
+          </div>
+        </section>
+
+        <section className="lg:col-span-7">
+          {viewMode === "student" ? (
+            <div className="bg-[#FCFBF8] rounded-xl border border-[#E5E0D5] p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-[#EFECE4] pb-3.5">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#6A716D] font-medium">
+                    Step 2 · Evidence-Backed Signals
+                  </p>
+                  <h2 className="text-lg font-serif font-semibold text-[#16201C]">
+                    Becoming Snapshot
+                  </h2>
+                  <p className="text-sm text-[#4A524E] mt-1">{analysis.summary}</p>
+                </div>
+                <span className="text-[11px] text-[#6A716D] bg-[#F7F5F0] border border-[#E5E0D5] px-2.5 py-1 rounded-md shrink-0">
+                  {analysis.source}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {analysis.signals.map((sig) => (
+                  <div
+                    key={sig.skill}
+                    className={`rounded-lg border p-4 ${sig.badge}`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sm">{sig.skill}</span>
+                      <span className="text-xs font-medium">
+                        {sig.score.toFixed(1)} / 4.0 · {sig.level}
+                      </span>
+                    </div>
+
+                    <div className="w-full bg-white/70 rounded-full h-1.5 mt-2.5 overflow-hidden">
+                      <div
+                        className={`h-1.5 rounded-full ${sig.bar}`}
+                        style={{ width: `${(sig.score / 4) * 100}%` }}
+                      />
+                    </div>
+
+                    <blockquote className="mt-3 text-xs sm:text-sm italic border-l-2 border-current/50 pl-3 opacity-95">
+                      “{sig.quote}”
+                    </blockquote>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-xl bg-[#16201C] text-[#FCFBF8] p-4 sm:p-5">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-[#B7D4C6] font-semibold">
+                  Weekly “Becoming” Habit
+                </p>
+                <p className="text-sm leading-relaxed mt-1.5 text-[#F7F5F0]">
+                  {analysis.weeklyGoal}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-[#FCFBF8] rounded-xl border border-[#E5E0D5] p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="border-b border-[#EFECE4] pb-3.5">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#6A716D] font-medium">
+                  Step 2 · Coaching & Check-In Guide
+                </p>
+                <h2 className="text-lg font-serif font-semibold text-[#16201C]">
+                  Educator Lens
+                </h2>
+                <p className="text-sm text-[#4A524E] mt-1">
+                  {analysis.educatorTakeaway}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {analysis.signals.map((sig) => (
+                  <div
+                    key={sig.skill}
+                    className="rounded-lg border border-[#E5E0D5] bg-white p-4 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[#16201C]">
+                        {sig.skill}
+                      </span>
+                      <span className="text-xs font-medium text-[#5A615D]">
+                        {sig.level} ({sig.score.toFixed(1)} / 4.0)
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#4A524E]">
+                      <strong className="text-[#1C2421]">Rubric focus:</strong>{" "}
+                      {sig.criterion}
+                    </p>
+                    <p className="text-xs text-[#4A524E]">
+                      <strong className="text-[#1C2421]">Verbatim evidence:</strong>{" "}
+                      “{sig.quote}”
+                    </p>
+                    <div className="text-xs text-[#1B4332] bg-[#EEF6F2] border border-[#C8E0D4] rounded-md p-2.5">
+                      <strong>Suggested check-in question:</strong>{" "}
+                      {sig.educatorPrompt}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  );
+}
